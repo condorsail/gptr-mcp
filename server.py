@@ -18,6 +18,14 @@ from gpt_researcher import GPTResearcher
 # Load environment variables
 load_dotenv()
 
+# Check if we should use external GPT Researcher
+USE_EXTERNAL = os.getenv("GPTR_USE_EXTERNAL", "false").lower() == "true"
+
+if USE_EXTERNAL:
+    from external_client import ExternalGPTResearcherClient
+    logger = logging.getLogger(__name__)
+    logger.info("Using EXTERNAL GPT Researcher client")
+
 from utils import (
     research_store,
     create_success_response, 
@@ -67,8 +75,11 @@ async def research_resource(topic: str) -> str:
     # If not, conduct the research
     logger.info(f"Conducting new research for resource on topic: {topic}")
     
-    # Initialize GPT Researcher
-    researcher = GPTResearcher(topic)
+    # Initialize GPT Researcher (local or external)
+    if USE_EXTERNAL:
+        researcher = ExternalGPTResearcherClient(topic)
+    else:
+        researcher = GPTResearcher(topic)
     
     try:
         # Conduct the research
@@ -108,8 +119,11 @@ async def deep_research(query: str) -> Dict[str, Any]:
     # Generate a unique ID for this research session
     research_id = str(uuid.uuid4())
     
-    # Initialize GPT Researcher
-    researcher = GPTResearcher(query)
+    # Initialize GPT Researcher (local or external)
+    if USE_EXTERNAL:
+        researcher = ExternalGPTResearcherClient(query)
+    else:
+        researcher = GPTResearcher(query)
     
     # Start research
     try:
@@ -155,8 +169,11 @@ async def quick_search(query: str) -> Dict[str, Any]:
     # Generate a unique ID for this search session
     search_id = str(uuid.uuid4())
     
-    # Initialize GPT Researcher
-    researcher = GPTResearcher(query)
+    # Initialize GPT Researcher (local or external)
+    if USE_EXTERNAL:
+        researcher = ExternalGPTResearcherClient(query)
+    else:
+        researcher = GPTResearcher(query)
     
     try:
         # Perform quick search
